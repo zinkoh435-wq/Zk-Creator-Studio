@@ -35,9 +35,19 @@ final class Render {
    .build();
   return TextOverlay.createStaticTextOverlay(s, settings);
  }
- static Transformer start(Context c, Uri video, Uri audio, String ratio, boolean mirror, String title, String watermark, int titleSize, int titleOpacity, File out, Transformer.Listener listener) {
+ static Transformer start(Context c, Uri video, Uri audio, String ratio, boolean mirror, boolean blur, int blurBandPct, String title, String watermark, int titleSize, int titleOpacity, File out, Transformer.Listener listener) {
   List<Effect> effects=new ArrayList<>();
   if(mirror) effects.add(new ScaleAndRotateTransformation.Builder().setScale(-1f,1f).build());
+  // Blur runs on the source frame before any letterboxing, so the band
+  // tracks the burned-in subtitle area of the original picture. Two passes
+  // for a stronger blur. Any failure here must not block the render.
+  if(blur) {
+   try {
+    float bf=blurBandPct/100f;
+    effects.add(new BlurRegion(bf));
+    effects.add(new BlurRegion(bf));
+   } catch (Throwable ignored) {}
+  }
   int w=1080,h=1920;
   if(ratio.equals("16:9")){w=1920;h=1080;}else if(ratio.equals("1:1")){h=1080;}else if(ratio.equals("4:3")){w=1440;h=1080;}
   if(!ratio.equals("Original")) effects.add(Presentation.createForWidthAndHeight(w,h,Presentation.LAYOUT_SCALE_TO_FIT));
