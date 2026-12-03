@@ -1,6 +1,27 @@
 plugins { id 'com.android.application' }
+
+// Fixed signing key (committed as base64 text) so every CI build signs
+// identically and new APKs install over old ones without uninstalling.
+def ksB64 = rootProject.file('zk-keystore.b64')
+def ksFile = rootProject.file('zk-debug.keystore')
+if (ksB64.exists() && !ksFile.exists()) {
+    ksFile.bytes = java.util.Base64.getDecoder().decode(ksB64.text.replaceAll('\\s+', ''))
+}
+
 android { namespace 'com.zk.creator'; compileSdk 35
- defaultConfig { applicationId 'com.zk.creator'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' }
+ signingConfigs {
+  zk {
+   storeFile rootProject.file('zk-debug.keystore')
+   storePassword 'android'
+   keyAlias 'androiddebugkey'
+   keyPassword 'android'
+  }
+ }
+ defaultConfig { applicationId 'com.zk.creator'; minSdk 26; targetSdk 35; versionCode 4; versionName '0.3.1' }
+ buildTypes {
+  debug { signingConfig signingConfigs.zk }
+  release { signingConfig signingConfigs.zk }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'androidx.media3:media3-transformer:1.5.1'; implementation 'androidx.media3:media3-effect:1.5.1' }
