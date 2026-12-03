@@ -127,8 +127,8 @@ final class BlurRegion implements GlEffect {
   }
 
   @Override public void release() {
-   super.release();
-   glProgram.delete();
+   try { super.release(); } catch (Exception ignored) {}
+   try { glProgram.delete(); } catch (Exception ignored) {}
   }
  }
 }
